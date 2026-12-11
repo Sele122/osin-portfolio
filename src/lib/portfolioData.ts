@@ -119,6 +119,14 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
       supabase.from("site_settings").select("*").eq("id", "default").maybeSingle(),
     ]);
 
+    const queryError =
+      projectsRes.error ||
+      experimentsRes.error ||
+      mediaRes.error ||
+      profileRes.error ||
+      settingsRes.error;
+    if (queryError) throw new Error(queryError.message);
+
     const assetMap = new Map<string, PublicMedia>();
     if (mediaRes.data) {
       for (const asset of mediaRes.data) {
