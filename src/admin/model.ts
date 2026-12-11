@@ -266,6 +266,11 @@ function update(changes: Partial<Workspace>, event: Omit<Activity, "id" | "date"
     ].slice(0, 30),
   };
   listeners.forEach((listener) => listener());
+
+  // Keep the public portfolio in sync whenever admin content changes.
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(PORTFOLIO_DATA_UPDATED_EVENT));
+  }
 }
 
 function put<T extends { id: string }>(records: T[], record: T): T[] {
