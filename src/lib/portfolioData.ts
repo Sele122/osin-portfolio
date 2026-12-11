@@ -226,7 +226,10 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
       ),
       loading: false,
     };
-  } catch {
+  } catch (error) {
+    // Keep the site usable with fallback content, but expose the failure in the console
+    // so a broken Supabase connection or RLS policy is not mistaken for a successful sync.
+    console.error("[portfolio] Could not load live content from Supabase:", error);
     return defaultPortfolioData;
   }
 }
