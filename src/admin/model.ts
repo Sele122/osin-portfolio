@@ -8,7 +8,11 @@ import {
   workCategories,
 } from "../content";
 import { Upload } from "tus-js-client";
-import { PORTFOLIO_DATA_UPDATED_EVENT } from "../lib/portfolioData";
+import {
+  cachePublicProfile,
+  cachePublicSettings,
+  PORTFOLIO_DATA_UPDATED_EVENT,
+} from "../lib/portfolioData";
 import { readLocalPortfolio, writeLocalPortfolio } from "../lib/localPortfolio";
 import { isSupabaseConfigured, supabase, supabaseAnonKey, supabaseUrl } from "../lib/supabase";
 
@@ -909,6 +913,18 @@ export const adminRepository = {
         updated_at: new Date().toISOString(),
       });
       if (error) throw new Error(error.message);
+
+      const photo = workspace.media.find((asset) => asset.id === profile.photo);
+      cachePublicProfile({
+        name: profile.name,
+        introduction: profile.introduction,
+        biography: profile.biography,
+        photoUrl: photo?.url ?? "",
+        interests: profile.interests,
+        skills: profile.skills,
+        email: profile.email,
+        socials: profile.socials.map(({ label, url }) => ({ name: label, url })),
+      });
     }
 
     update({ profile }, { icon: "profile", title: "Profile updated", detail: "Profile" });
@@ -951,6 +967,16 @@ export const adminRepository = {
           if (error) throw new Error(error.message);
         }),
       );
+    }
+
+    if (supabase) {
+      cachePublicSettings({
+        headline: settings.headline,
+        intro: settings.intro,
+        email: settings.email,
+        footer: settings.footer,
+        socials: settings.socials.map(({ label, url }) => ({ name: label, url })),
+      });
     }
 
     update(

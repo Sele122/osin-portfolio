@@ -93,6 +93,81 @@ export const defaultPortfolioData: PortfolioData = {
   loading: false,
 };
 
+const PUBLIC_CONTENT_CACHE_KEY = "osin-portfolio-public-content-v1";
+
+type CachedPublicContent = Pick<PortfolioData, "profile" | "settings">;
+
+function readCachedPublicContent(): CachedPublicContent | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const saved = window.localStorage.getItem(PUBLIC_CONTENT_CACHE_KEY);
+    if (!saved) return null;
+
+    const value: unknown = JSON.parse(saved);
+    if (!isRecord(value)) return null;
+
+    const profile = isRecord(value.profile) ? value.profile : {};
+    const settings = isRecord(value.settings) ? value.settings : {};
+    const socials = (raw: unknown, fallback: { name: string; url: string }[]) =>
+      Array.isArray(raw)
+        ? raw.flatMap((item) =>
+            isRecord(item) && typeof item.name === "string" && typeof item.url === "string"
+              ? [{ name: item.name, url: item.url }]
+              : [],
+          )
+        : fallback;
+
+    return {
+      profile: {
+        name: stringValue(profile.name, defaultPortfolioData.profile.name),
+        introduction: stringValue(profile.introduction, defaultPortfolioData.profile.introduction),
+        biography: stringValue(profile.biography, defaultPortfolioData.profile.biography),
+        photoUrl: stringValue(profile.photoUrl, defaultPortfolioData.profile.photoUrl),
+        interests: stringValue(profile.interests, defaultPortfolioData.profile.interests),
+        skills: stringValue(profile.skills, defaultPortfolioData.profile.skills),
+        email: stringValue(profile.email, defaultPortfolioData.profile.email),
+        socials: socials(profile.socials, defaultPortfolioData.profile.socials),
+      },
+      settings: {
+        headline: stringValue(settings.headline, defaultPortfolioData.settings.headline),
+        intro: stringValue(settings.intro, defaultPortfolioData.settings.intro),
+        email: stringValue(settings.email, defaultPortfolioData.settings.email),
+        footer: stringValue(settings.footer, defaultPortfolioData.settings.footer),
+        socials: socials(settings.socials, defaultPortfolioData.settings.socials),
+      },
+    };
+  } catch (error) {
+    console.error("[portfolio] Could not read cached public content:", error);
+    return null;
+  }
+}
+
+function writeCachedPublicContent(content: Partial<CachedPublicContent>) {
+  if (typeof window === "undefined") return;
+
+  try {
+    const cached = readCachedPublicContent();
+    window.localStorage.setItem(
+      PUBLIC_CONTENT_CACHE_KEY,
+      JSON.stringify({
+        profile: content.profile ?? cached?.profile ?? defaultPortfolioData.profile,
+        settings: content.settings ?? cached?.settings ?? defaultPortfolioData.settings,
+      }),
+    );
+  } catch (error) {
+    console.error("[portfolio] Could not cache public content:", error);
+  }
+}
+
+export function cachePublicProfile(profile: PublicProfile) {
+  writeCachedPublicContent({ profile });
+}
+
+export function cachePublicSettings(settings: PublicSettings) {
+  writeCachedPublicContent({ settings });
+}
+
 function parseLinks(raw: unknown): PublicLink[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter(
@@ -343,7 +418,7 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
         }
       : defaultPortfolioData.settings;
 
-    return {
+    const result = {
       projects,
       experiments,
       profile,
@@ -356,22 +431,43 @@ export async function fetchPortfolioData(): Promise<PortfolioData> {
       ),
       loading: false,
     };
+    writeCachedPublicContent({ profile, settings });
+    return result;
   } catch (error) {
     // Keep the site usable with fallback content, but expose the failure in the console
     // so a broken Supabase connection or RLS policy is not mistaken for a successful sync.
     console.error("[portfolio] Could not load live content from Supabase:", error);
-    return defaultPortfolioData;
+    const cached = readCachedPublicContent();
+    return {
+      ...defaultPortfolioData,
+      ...cached,
+      loadedFromCms: Boolean(cached),
+      loading: false,
+    };
   }
 }
 
 export function usePortfolioData(): PortfolioData {
-  const [data, setData] = useState<PortfolioData>(() =>
-    isSupabaseConfigured ? { ...defaultPortfolioData, loading: true } : defaultPortfolioData,
-  );
+  const [data, setData] = useState<PortfolioData>(() => {
+    const cached = isSupabaseConfigured ? readCachedPublicContent() : null;
+    return {
+      ...defaultPortfolioData,
+      ...cached,
+      loadedFromCms: Boolean(cached),
+      loading: isSupabaseConfigured && !cached,
+    };
+  });
 
   useEffect(() => {
     let active = true;
     let requestId = 0;
+    const refreshCachedContent = () => {
+      if (!isSupabaseConfigured) return;
+      const cached = readCachedPublicContent();
+      if (cached) {
+        setData((current) => ({ ...current, ...cached, loadedFromCms: true }));
+      }
+    };
     const refresh = (hidePortrait: boolean) => {
       const currentRequestId = ++requestId;
       if (hidePortrait) setData((current) => ({ ...current, loading: true }));
@@ -380,16 +476,21 @@ export function usePortfolioData(): PortfolioData {
       });
     };
     const refreshVisibleData = () => refresh(false);
-    const refreshAfterEdit = () => refresh(true);
+    const refreshAfterEdit = () => {
+      refreshCachedContent();
+      refresh(false);
+    };
 
     window.addEventListener("focus", refreshVisibleData);
     window.addEventListener(PORTFOLIO_DATA_UPDATED_EVENT, refreshAfterEdit);
+    window.addEventListener("storage", refreshCachedContent);
     refresh(false);
 
     return () => {
       active = false;
       window.removeEventListener("focus", refreshVisibleData);
       window.removeEventListener(PORTFOLIO_DATA_UPDATED_EVENT, refreshAfterEdit);
+      window.removeEventListener("storage", refreshCachedContent);
     };
   }, []);
 
