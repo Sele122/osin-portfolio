@@ -9,6 +9,26 @@
       name="description"
       content="Explore Osin Great’s multidisciplinary portfolio, projects, experiments, and professional story, with clear ways to connect for collaborations and opportunities."
     />
+    <script>
+      (() => {
+        let theme = "dark";
+        try {
+          const saved = localStorage.getItem("osin-portfolio-theme");
+          theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+        } catch {
+          theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === "light" ? "#FAFAFA" : "#101114";
+      })();
+    </script>
     <meta property="og:title" content="Osin Great — Personal Portfolio" />
     <meta
       property="og:description"

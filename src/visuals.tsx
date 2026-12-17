@@ -111,7 +111,7 @@ export function Portrait({
             stroke="#5275FF"
             strokeWidth="1.25"
           />
-          <path d="M23 47h12m-6-6v12m414 370h12m-6-6v12" stroke="#E8E8E5" strokeOpacity=".65" />
+          <path d="M23 47h12m-6-6v12m414 370h12m-6-6v12" stroke="var(--text)" strokeOpacity=".65" />
           <circle cx="64" cy="356" r="3.5" fill="#5275FF" />
           <circle cx="339" cy="327" r="3" fill="#5275FF" />
         </svg>

@@ -4,21 +4,50 @@
   --cms-raised: color-mix(in srgb, var(--surface) 78%, var(--background));
   --cms-blue-bg: color-mix(in srgb, var(--accent) 11%, var(--cms-panel));
   --cms-blue-line: color-mix(in srgb, var(--accent) 27%, var(--line));
-  --cms-good: #9fcaad;
-  --cms-error: #ffabab;
-  --cms-ink: #080e1d;
+  --cms-good: var(--cms-success);
+  --cms-error: var(--cms-danger);
+  --cms-ink: var(--cms-ink-color);
+  --cms-danger-ink: var(--cms-danger-button-text);
   --cms-radius: 7px;
   display: grid;
   grid-template-columns: var(--cms-sidebar-width) minmax(0, 1fr);
   min-height: 100svh;
   font-size: 13px;
 }
+.cms.cms--login {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: clamp(20px, 4vw, 36px);
+}
+.cms-login-content {
+  width: min(100%, 420px);
+}
+.cms-main-column,
+.cms-topbar,
+.cms-sidebar,
+.cms-sidebar-top,
+.cms-sidebar-bottom,
+.cms-footer,
+.cms-panel,
+.cms-dialog,
+.cms-toast,
+.cms-table th,
+.cms-table td {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
 .cms--collapsed {
   --cms-sidebar-width: 75px;
 }
 .cms ::selection {
   background: var(--accent-text);
-  color: var(--cms-ink);
+  color: var(--cms-selection-text);
 }
 .cms :focus-visible {
   outline-offset: 3px;
@@ -137,7 +166,7 @@
 .cms-nav a[aria-current="page"] {
   border-color: var(--cms-blue-line);
   background: var(--cms-blue-bg);
-  color: #c0cbff;
+  color: var(--cms-active-text);
 }
 .cms-nav a[aria-current="page"]::before {
   position: absolute;
@@ -154,6 +183,28 @@
 .cms-sidebar-bottom {
   margin-top: auto;
   padding: 12px 14px 17px;
+}
+.cms-sidebar-theme {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 43px;
+  padding-inline: 6px;
+}
+.cms-theme-label {
+  color: var(--muted);
+  font-size: 9px;
+}
+.cms-theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+}
+.cms-login-theme-toggle {
+  position: fixed;
+  z-index: 12;
+  top: 18px;
+  right: 18px;
 }
 .cms-environment {
   display: flex;
@@ -182,7 +233,10 @@
   border: 1px solid var(--line);
   border-radius: var(--cms-radius);
   background: var(--background);
-  transition: border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }
 .cms-account:hover {
   border-color: var(--cms-blue-line);
@@ -239,12 +293,17 @@
   justify-content: center;
   padding: 5px;
 }
+.cms--collapsed .cms-sidebar-theme {
+  justify-content: center;
+  padding-inline: 0;
+}
 .cms--collapsed .cms-nav-label,
 .cms--collapsed .cms-nav a > span,
 .cms--collapsed .cms-wordmark-copy,
 .cms--collapsed .cms-account-copy,
 .cms--collapsed .cms-account > svg,
-.cms--collapsed .cms-environment {
+.cms--collapsed .cms-environment,
+.cms--collapsed .cms-theme-label {
   display: none;
 }
 .cms--collapsed .cms-nav a:nth-of-type(5) {
@@ -395,7 +454,7 @@
 .cms-button--danger {
   background: var(--cms-error);
   border-color: var(--cms-error);
-  color: var(--cms-ink);
+  color: var(--cms-danger-ink);
 }
 .cms-button--danger:hover {
   background: var(--text);
@@ -1145,7 +1204,7 @@
   border: 1px solid var(--cms-blue-line);
   border-radius: var(--cms-radius);
   background: var(--cms-raised);
-  box-shadow: 0 8px 32px #0007;
+  box-shadow: 0 8px 32px var(--shadow);
   color: var(--text);
   font-size: 12px;
 }
@@ -1210,7 +1269,9 @@
     visibility: hidden;
     transition:
       transform 180ms ease,
-      visibility 180ms ease;
+      visibility 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease;
   }
   .cms--menu-open .cms-sidebar {
     transform: none;
@@ -1222,7 +1283,7 @@
     inset: 0;
     display: block;
     width: 100%;
-    background: #0009;
+    background: var(--overlay);
   }
   .cms--collapsed .cms-sidebar-top {
     justify-content: start;
@@ -1236,11 +1297,16 @@
     justify-content: start;
     padding: 9px;
   }
+  .cms--collapsed .cms-sidebar-theme {
+    justify-content: space-between;
+    padding-inline: 6px;
+  }
   .cms--collapsed .cms-nav-label,
   .cms--collapsed .cms-nav a > span,
   .cms--collapsed .cms-wordmark-copy,
   .cms--collapsed .cms-account-copy,
-  .cms--collapsed .cms-account > svg {
+  .cms--collapsed .cms-account > svg,
+  .cms--collapsed .cms-theme-label {
     display: initial;
   }
   .cms--collapsed .cms-environment {

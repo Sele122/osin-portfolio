@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { ThemeToggle } from "../lib/theme";
 import {
   adminRepository,
   assetUse,
@@ -71,11 +72,9 @@ function AdminLogin() {
   }
 
   return (
-    <div
-      className="cms"
-      style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "24px" }}
-    >
-      <div style={{ width: "100%", maxWidth: "420px" }}>
+    <div className="cms cms--login">
+      <ThemeToggle className="theme-toggle cms-login-theme-toggle" />
+      <div className="cms-login-content">
         <PageTitle
           index="AUTHENTICATION"
           title="Sign in"
@@ -282,6 +281,10 @@ export function AdminShell() {
             ))}
           </nav>
           <div className="cms-sidebar-bottom">
+            <div className="cms-sidebar-theme">
+              <span className="cms-theme-label mono">APPEARANCE</span>
+              <ThemeToggle className="theme-toggle cms-theme-toggle" />
+            </div>
             <div className="cms-environment">
               <i />
               <span>{isSupabaseConfigured ? "SUPABASE CONNECTED" : "LOCAL WORKSPACE"}</span>

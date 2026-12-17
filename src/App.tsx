@@ -20,6 +20,7 @@ import {
 } from "react-router";
 import { disciplines, workCategories, type Project } from "./content";
 import { defaultPortfolioData, usePortfolioData, type PortfolioData } from "./lib/portfolioData";
+import { ThemeToggle } from "./lib/theme";
 import { Icon, OrbitStudy, Portrait, ProjectArtwork } from "./visuals";
 
 const PortfolioContext = createContext<PortfolioData>(defaultPortfolioData);
@@ -62,17 +63,6 @@ function Header() {
     >
       <div className="shell header-inner">
         <Wordmark onNavigate={() => setMenuOpen(false)} />
-        <button
-          className="menu-toggle"
-          ref={toggle}
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="main-navigation"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          <Icon name={menuOpen ? "close" : "menu"} />
-        </button>
         <nav
           id="main-navigation"
           aria-label="Main navigation"
@@ -87,9 +77,23 @@ function Header() {
             </NavLink>
           ))}
         </nav>
-        <Link className="availability mono" to="/contact">
-          <span /> OPEN TO COLLABORATE
-        </Link>
+        <div className="header-actions">
+          <ThemeToggle />
+          <button
+            className="menu-toggle"
+            ref={toggle}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Icon name={menuOpen ? "close" : "menu"} />
+          </button>
+          <Link className="availability mono" to="/contact">
+            <span /> OPEN TO COLLABORATE
+          </Link>
+        </div>
       </div>
     </header>
   );
