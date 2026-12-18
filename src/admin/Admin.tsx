@@ -128,6 +128,7 @@ export function AdminShell() {
   const main = useRef<HTMLElement>(null);
   const sidebar = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const authUserId = useRef<string | null>(null);
   const { profile, loading } = useWorkspace();
   const area =
     navigation.find(
@@ -143,13 +144,18 @@ export function AdminShell() {
     void supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       setSession(data.session);
+      authUserId.current = data.session?.user.id ?? null;
       setAuthReady(true);
       if (data.session) void adminRepository.initialize();
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      const previousUserId = authUserId.current;
+      authUserId.current = nextSession?.user.id ?? null;
       setSession(nextSession);
       setAuthReady(true);
-      if (nextSession) void adminRepository.initialize(true);
+      if (event === "SIGNED_IN" && nextSession && nextSession.user.id !== previousUserId) {
+        void adminRepository.initialize(true);
+      }
     });
     return () => {
       active = false;
